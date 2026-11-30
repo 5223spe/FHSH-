@@ -934,7 +934,7 @@
             <div class="form-group">
                 <label for="borrower">借用人姓名</label>
                 <div class="borrower-wrapper">
-                    <input type="text" id="borrower" placeholder="請點擊選擇教師姓名" required readonly>
+                    <input type="text" id="borrower" placeholder="請點擊選擇教師姓名" required >
                     <div id="teacherDropdown" class="custom-dropdown-list"></div>
                 </div>
             </div>
@@ -1579,23 +1579,18 @@
     }
 
     function autoSetBorrowerName() {
-        const borrowerInput = document.getElementById('borrower');
-        if (!borrowerInput) return;
+    const borrowerInput = document.getElementById('borrower');
+    if (!borrowerInput || isManualBorrowerSelected) return;
 
-        if (isManualBorrowerSelected) return;
-
-        if (currentUser && currentUser.email && !currentUser.isGuest) {
-            const userEmail = currentUser.email.toLowerCase().trim();
-            if (teacherEmailMap[userEmail]) {
-                borrowerInput.value = teacherEmailMap[userEmail];
-                borrowerInput.setAttribute('readonly', 'true');
-            } else {
-                borrowerInput.removeAttribute('readonly');
-            }
-        } else {
-            borrowerInput.removeAttribute('readonly');
+    if (currentUser && currentUser.email && !currentUser.isGuest) {
+        const userEmail = currentUser.email.toLowerCase().trim();
+        if (teacherEmailMap[userEmail]) {
+            borrowerInput.value = teacherEmailMap[userEmail];
         }
     }
+    // 確保永遠可編輯
+    borrowerInput.removeAttribute('readonly');
+}
 
     function showTeacherDropdown(filterText = '') {
         const dropdown = document.getElementById('teacherDropdown');
@@ -1610,22 +1605,20 @@
         dropdown.style.display = 'block';
 
         dropdown.querySelectorAll('.custom-dropdown-item').forEach(item => {
-            item.onclick = function(e) {
-                e.stopPropagation();
-                isManualBorrowerSelected = true;
+    item.onclick = function(e) {
+        e.stopPropagation();
+        isManualBorrowerSelected = true;
 
-                const action = this.getAttribute('data-action');
-                if (action === 'manual') {
-                    borrowerIn.removeAttribute('readonly');
-                    borrowerIn.value = '';
-                    borrowerIn.focus();
-                } else {
-                    borrowerIn.setAttribute('readonly', 'true');
-                    borrowerIn.value = this.getAttribute('data-value');
-                }
-                dropdown.style.display = 'none';
-            };
-        });
+        const action = this.getAttribute('data-action');
+        if (action === 'manual') {
+            borrowerIn.value = '';
+            borrowerIn.focus();
+        } else {
+            borrowerIn.value = this.getAttribute('data-value');
+        }
+        dropdown.style.display = 'none';
+    };
+});
     }
 
     const borrowerInput = document.getElementById('borrower');
