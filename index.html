@@ -1023,8 +1023,13 @@
                     <input type="month" id="tableFilterMonth" style="padding: 6px 10px; width: 140px; font-size: 14px;" onchange="renderTable()" onkeydown="return false;">
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 4px; margin-left: 4px;">
+               <div style="display: flex; align-items: center; gap: 6px; margin-left: 4px; flex-wrap: wrap;">
                     <input type="date" id="tableFilterDate" placeholder="篩選特定日期" style="padding: 6px 10px; width: 140px; font-size: 14px;" onchange="handleSingleDateChange()" onkeydown="return false;">
+                    
+                    <div style="position: relative; display: inline-flex; align-items: center;">
+                        <input type="text" id="tableSearchKeyword" placeholder="🔍 搜尋教師或教室..." style="padding: 6px 28px 6px 10px; width: 165px; font-size: 14px;" oninput="renderTable()">
+                        <span id="clearSearchBtn" onclick="clearSearchKeyword()" style="display: none; position: absolute; right: 8px; cursor: pointer; color: #94a3b8; font-weight: bold; font-size: 16px;" title="清除搜尋">×</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2228,6 +2233,14 @@
         return isMyBorrowing || isMyOperation;
     }
 
+    function clearSearchKeyword() {
+        const searchInput = document.getElementById('tableSearchKeyword');
+        if (searchInput) {
+            searchInput.value = '';
+            renderTable();
+        }
+    }
+    
     function renderTable() {
         const tbody = document.getElementById('recordTable');
         if (!tbody) return;
@@ -2235,6 +2248,12 @@
 
         const filterDateStr = document.getElementById('tableFilterDate').value; 
         const filterMonthStr = document.getElementById('tableFilterMonth').value; 
+        const searchInput = document.getElementById('tableSearchKeyword');
+        const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        const clearBtn = document.getElementById('clearSearchBtn');
+        if (clearBtn) {
+            clearBtn.style.display = keyword ? 'inline' : 'none';
+        }
 
         const nowObj = new Date();
         const curDateStr = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}-${String(nowObj.getDate()).padStart(2, '0')}`;
@@ -2268,6 +2287,15 @@
             }
         }
 
+        if (keyword) {
+            displayBookings = displayBookings.filter(b => {
+                const matchBorrower = (b.borrower || '').toLowerCase().includes(keyword);
+                const matchClassroom = (b.classroom || '').toLowerCase().includes(keyword);
+                const matchPeriods = (b.periods || []).some(p => p.toLowerCase().includes(keyword));
+                return matchBorrower || matchClassroom || matchPeriods;
+            });
+        }
+        
         if (displayBookings.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">目前無符合條件的預約登記紀錄。</td></tr>`;
             return;
