@@ -1866,7 +1866,17 @@
                 
                 const periodSpans = upcomingList.map((p, idx) => {
                     const separator = (idx === upcomingList.length - 1) ? '' : '、';
-                    return `<span style="color:#e06666; white-space:nowrap; font-size: 11px; font-weight: 500;">${p}${separator}</span>`;
+                    
+                    // 只針對「第一筆（下一個）」後續預約，找出對應的教師姓名並附在節次後方
+                    let teacherTag = '';
+                    if (idx === 0) {
+                        const nextBooking = roomBookings.find(b => b.periods.includes(p));
+                        if (nextBooking && nextBooking.borrower) {
+                            teacherTag = `(${nextBooking.borrower})`;
+                        }
+                    }
+
+                    return `<span style="color:#e06666; white-space:nowrap; font-size: 11px; font-weight: 500;">${p}${teacherTag}${separator}</span>`;
                 }).join('');
                 
                 return `
@@ -1925,6 +1935,63 @@
                 }
             }
 
+            // 【新增】用餐後半段（12:25 - 12:35）提前預告「午休」借用狀態
+            if (time >= "12:25" && time < "12:35") {
+                const lunchBooking = roomBookings.find(b => b.periods.includes("用餐"));
+                const napBooking = roomBookings.find(b => b.periods.includes("午休"));
+
+                // 情況 A：用餐沒人借，但午休有人借 -> 提前顯示「準備中」
+                if (!lunchBooking && napBooking) {
+                    card.className = isVertical ? 'room-card span-vertical preparing' : 'room-card preparing';
+                    badge.textContent = "準備中";
+                    badge.style.backgroundColor = ""; 
+
+                    let htmlContent = `<div style="font-size:12px;color:var(--text-dark);font-weight:700;margin-top:2px;">👤 午休借用：${napBooking.borrower}</div>`;
+                    
+                    const remainingUpcoming = upcomingList.filter(p => p !== "午休");
+                    if (remainingUpcoming.length > 0) {
+                        const remainingSpans = remainingUpcoming.map((p, idx) => {
+                            const separator = (idx === remainingUpcoming.length - 1) ? '' : '、';
+                            let teacherTag = '';
+                            if (idx === 0) {
+                                const nextB = roomBookings.find(b => b.periods.includes(p));
+                                if (nextB && nextB.borrower) teacherTag = `(${nextB.borrower})`;
+                            }
+                            return `<span style="color:#e06666; white-space:nowrap; font-size: 11px; font-weight: 500;">${p}${teacherTag}${separator}</span>`;
+                        }).join('');
+
+                        htmlContent += `
+                            <div style="margin-top:4px;border-top:1px dashed #fcdede;padding-top:2px;">
+                                <div style="display: flex; justify-content: center; align-items: center; text-align: center; line-height: 1.4; font-size: 11px; width: 100%;">
+                                    <div style="display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center;">
+                                        <span style="white-space: nowrap; color: var(--palette-teal); font-weight: 500;">⏳ 後續：</span>
+                                        ${remainingSpans}
+                                    </div>
+                                </div>
+                            </div>`;
+                    }
+                    info.innerHTML = htmlContent;
+                    return;
+                }
+
+                // 情況 B：用餐有人借，且午休是不同老師借用 -> 提前顯示「交接中」
+                if (lunchBooking && napBooking && lunchBooking.borrower !== napBooking.borrower) {
+                    card.className = isVertical ? 'room-card span-vertical handover-card' : 'room-card handover-card';
+                    badge.textContent = "交接中";
+                    badge.classList.add('handover-flash-badge');
+
+                    badge.insertAdjacentHTML('beforebegin', `
+                        <div class="dynamic-alert" style="color:#e06666; font-weight:700; font-size:12px; white-space:nowrap; text-align: center; width: 100%; margin-bottom: 2px;">
+                            ⚠️ 用餐：${lunchBooking.borrower}
+                        </div>
+                    `);
+
+                    let htmlContent = `<div style="font-size:12px;color:var(--text-dark);font-weight:700;margin-top:2px;">👉 午休：${napBooking.borrower}</div>`;
+                    info.innerHTML = htmlContent;
+                    return;
+                }
+            }
+            
             const p6Obj = periodsConfig.find(p => p.name === "第六節");
             const p7Obj = periodsConfig.find(p => p.name === "第七節");
             const p8Obj = periodsConfig.find(p => p.name === "第八節");
