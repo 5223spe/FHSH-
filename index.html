@@ -1027,9 +1027,17 @@
                     <input type="date" id="tableFilterDate" placeholder="篩選特定日期" style="padding: 6px 10px; width: 140px; font-size: 14px;" onchange="handleSingleDateChange()" onkeydown="return false;">
                     
                     <div style="position: relative; display: inline-flex; align-items: center;">
-                        <input type="text" id="tableSearchKeyword" placeholder="🔍 搜尋教師或教室..." style="padding: 6px 28px 6px 10px; width: 165px; font-size: 14px;" oninput="renderTable()">
-                        <span id="clearSearchBtn" onclick="clearSearchKeyword()" style="display: none; position: absolute; right: 8px; cursor: pointer; color: #94a3b8; font-weight: bold; font-size: 16px;" title="清除搜尋">×</span>
-                    </div>
+    <!-- 簡約線條放大鏡 SVG -->
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 10px; pointer-events: none;">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    
+    <!-- 注意左側 padding 改為 32px，幫圖示留位置 -->
+    <input type="text" id="tableSearchKeyword" placeholder="搜尋教師或教室" style="padding: 6px 28px 6px 32px; width: 175px; font-size: 14px;" oninput="renderTable()">
+    
+    <span id="clearSearchBtn" onclick="clearSearchKeyword()" style="display: none; position: absolute; right: 8px; cursor: pointer; color: #94a3b8; font-weight: bold; font-size: 16px;" title="清除搜尋">×</span>
+</div>
                 </div>
             </div>
         </div>
