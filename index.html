@@ -514,9 +514,27 @@
                 display: block !important;
             }
             .floor-grid-wrapper { padding: 8px !important; }
-            .floor-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; grid-template-rows: 135px 135px 135px 18px 135px 135px !important; grid-auto-rows: 135px !important; grid-template-areas: none !important; gap: 8px !important; }
-            .floor-grid > div:not(.room-card) { display: none !important; }
-            .room-card, .room-card.span-vertical { grid-row: auto !important; grid-column: auto !important; height: 100% !important; min-height: 0 !important; padding: 12px 6px !important; border-radius: 10px !important; }
+            /* 找到 @media (max-width: 768px) 內的這段並替換 */
+.floor-grid { 
+    display: grid !important; 
+    grid-template-columns: repeat(2, 1fr) !important; 
+    /* 將固定的 135px 改為 minmax(135px, auto)，讓高度可隨內容彈性撐開 */
+    grid-template-rows: minmax(135px, auto) minmax(135px, auto) minmax(135px, auto) 18px minmax(135px, auto) minmax(135px, auto) !important; 
+    grid-auto-rows: minmax(135px, auto) !important; 
+    grid-template-areas: none !important; 
+    gap: 8px !important; 
+}
+
+.floor-grid > div:not(.room-card) { display: none !important; }
+
+.room-card, .room-card.span-vertical { 
+    grid-row: auto !important; 
+    grid-column: auto !important; 
+    height: auto !important;           /* 取消 height: 100% 限制，改為 auto */
+    min-height: 135px !important;      /* 確保基本高度一致 */
+    padding: 12px 8px !important;      /* 左右內距微調至 8px，減少長文字折行 */
+    border-radius: 10px !important; 
+}
             .room-name { font-size: 18px !important; margin-bottom: 4px !important; }
             .room-info { font-size: 12px !important; }
             .status-badge { font-size: 11px !important; padding: 2px 10px !important; margin-bottom: 4px !important; }
