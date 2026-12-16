@@ -480,7 +480,9 @@
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(243, 169, 83, 0.35);
         }
-
+.upcoming-wrapper, .upcoming-item {
+    font-size: 11px;
+}
         @media (max-width: 768px) {
             html, body { max-width: 100vw; overflow-x: hidden; }
             header { padding: 20px 10px 24px 10px !important; border-bottom: 4px solid var(--palette-yellow) !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
@@ -547,6 +549,10 @@
 /* 順便縮小卡片內「👤 借用：...」這排文字的字體，讓它不容易換行 */
 .room-info > div:first-child {
     font-size: 11.5px !important;
+}
+
+            .upcoming-wrapper, .upcoming-item {
+    font-size: 10.5px !important;
 }
             .status-badge { font-size: 11px !important; padding: 2px 10px !important; margin-bottom: 4px !important; }
             #map-前個諮 { grid-row: 1 !important; grid-column: 1 !important; }
@@ -1917,12 +1923,12 @@
             }
         }
 
-        // 修改處：將 font-size 改為 10.5px，並允許必要時整體換行（將 white-space:nowrap 改為 inline-block）
-        return `<span style="color:#e06666; display:inline-block; word-break:keep-all; font-size: 10.5px; font-weight: 500;">${p}${teacherTag}${separator}</span>`;
+        // 移除寫死的 font-size，改交由 CSS 控制
+        return `<span class="upcoming-item" style="color:#e06666; display:inline-block; word-break:keep-all; font-weight: 500;">${p}${teacherTag}${separator}</span>`;
     }).join('');
     
     return `
-        <div style="display: flex; justify-content: center; align-items: center; text-align: center; margin-top: 4px; line-height: 1.35; font-size: 10.5px; width: 100%;">
+        <div class="upcoming-wrapper" style="display: flex; justify-content: center; align-items: center; text-align: center; margin-top: 4px; line-height: 1.4; width: 100%;">
             <div style="display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 100%;">
                 <span style="white-space: nowrap; color: var(--palette-teal); font-weight: 500; flex-shrink: 0;">${prefixText}</span>
                 <div style="display: inline-flex; flex-wrap: wrap; justify-content: center;">
@@ -1932,7 +1938,6 @@
         </div>
     `;
 }
-
             card.style.position = "";
             card.style.paddingTop = "";
             card.style.display = "";
