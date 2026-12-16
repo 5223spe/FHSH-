@@ -536,7 +536,18 @@
     border-radius: 10px !important; 
 }
             .room-name { font-size: 18px !important; margin-bottom: 4px !important; }
-            .room-info { font-size: 12px !important; }
+            /* 找到這行並替換：.room-info { font-size: 12px !important; } */
+.room-info { 
+    font-size: 11.5px !important; 
+    line-height: 1.35 !important;
+    word-break: keep-all;       /* 防止中文詞彙從中間硬生生被切斷 */
+    overflow-wrap: break-word;  /* 只有整串字真的超過卡片寬度時才換行 */
+}
+
+/* 順便縮小卡片內「👤 借用：...」這排文字的字體，讓它不容易換行 */
+.room-info > div:first-child {
+    font-size: 11.5px !important;
+}
             .status-badge { font-size: 11px !important; padding: 2px 10px !important; margin-bottom: 4px !important; }
             #map-前個諮 { grid-row: 1 !important; grid-column: 1 !important; }
             #map-後個諮 { grid-row: 1 !important; grid-column: 2 !important; }
@@ -1893,34 +1904,34 @@
             }).map(p => p.name);
 
             function generateUpcomingGridHtml(prefixText) {
-                if (upcomingList.length === 0) return '';
-                
-                const periodSpans = upcomingList.map((p, idx) => {
-                    const separator = (idx === upcomingList.length - 1) ? '' : '、';
-                    
-                    // 只針對「第一筆（下一個）」後續預約，找出對應的教師姓名並附在節次後方
-                    let teacherTag = '';
-                    if (idx === 0) {
-                        const nextBooking = roomBookings.find(b => b.periods.includes(p));
-                        if (nextBooking && nextBooking.borrower) {
-                            teacherTag = `(${nextBooking.borrower})`;
-                        }
-                    }
-
-                    return `<span style="color:#e06666; white-space:nowrap; font-size: 11px; font-weight: 500;">${p}${teacherTag}${separator}</span>`;
-                }).join('');
-                
-                return `
-                    <div style="display: flex; justify-content: center; align-items: center; text-align: center; margin-top: 4px; line-height: 1.4; font-size: 11px; width: 100%;">
-                        <div style="display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 100%;">
-                            <span style="white-space: nowrap; color: var(--palette-teal); font-weight: 500; flex-shrink: 0;">${prefixText}</span>
-                            <div style="display: inline-flex; flex-wrap: wrap; justify-content: center;">
-                                ${periodSpans}
-                            </div>
-                        </div>
-                    </div>
-                `;
+    if (upcomingList.length === 0) return '';
+    
+    const periodSpans = upcomingList.map((p, idx) => {
+        const separator = (idx === upcomingList.length - 1) ? '' : '、';
+        
+        let teacherTag = '';
+        if (idx === 0) {
+            const nextBooking = roomBookings.find(b => b.periods.includes(p));
+            if (nextBooking && nextBooking.borrower) {
+                teacherTag = `(${nextBooking.borrower})`;
             }
+        }
+
+        // 修改處：將 font-size 改為 10.5px，並允許必要時整體換行（將 white-space:nowrap 改為 inline-block）
+        return `<span style="color:#e06666; display:inline-block; word-break:keep-all; font-size: 10.5px; font-weight: 500;">${p}${teacherTag}${separator}</span>`;
+    }).join('');
+    
+    return `
+        <div style="display: flex; justify-content: center; align-items: center; text-align: center; margin-top: 4px; line-height: 1.35; font-size: 10.5px; width: 100%;">
+            <div style="display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 100%;">
+                <span style="white-space: nowrap; color: var(--palette-teal); font-weight: 500; flex-shrink: 0;">${prefixText}</span>
+                <div style="display: inline-flex; flex-wrap: wrap; justify-content: center;">
+                    ${periodSpans}
+                </div>
+            </div>
+        </div>
+    `;
+}
 
             card.style.position = "";
             card.style.paddingTop = "";
