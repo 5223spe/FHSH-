@@ -623,23 +623,33 @@
                 text-align: center !important;
             }
 
-            /* 2. 手機版篩選日期欄：未選日期時顯示「年 / 月 / 日」提示文字 */
+            /* 2. 手機版篩選日期欄：未選日期時顯示「年 / 月 / 日」且強制不換行 */
             #tableFilterDate {
                 position: relative !important;
                 min-height: 36px !important;
-                width: 135px !important;
+                height: 36px !important;
+                width: 140px !important;
                 padding: 6px 10px !important;
                 background-color: #ffffff !important;
                 color: var(--text-dark) !important;
+                display: inline-flex !important;
+                align-items: center !important;
             }
             #tableFilterDate:not(:valid)::before,
             #tableFilterDate[value=""]::before {
                 content: "年 / 月 / 日";
                 color: #94a3b8;
                 font-size: 13px;
+                white-space: nowrap !important; /* 關鍵：強制不換行 */
+                flex-shrink: 0 !important;
                 margin-right: 4px;
             }
-        }
+            
+            /* 3. 手機版圓形快捷鍵強制靠左對齊 */
+            .teacher-shortcuts-bar {
+                justify-content: flex-start !important;
+                text-align: left !important;
+            }
 
         .btn-sync {
             background: linear-gradient(135deg, #f5ac53, #e89a3f); 
@@ -1182,7 +1192,7 @@
             </div>
         </div>
         <!-- 教師圓形快捷鍵列 -->
-        <div id="teacherShortcutsBar" class="teacher-shortcuts-bar" style="display: none;"></div>
+        <div id="teacherShortcutsBar" class="teacher-shortcuts-bar"></div>
         <div class="table-responsive">
             <table>
                 <thead>
@@ -1455,7 +1465,21 @@
 
     let teacherListData = [];
     let teacherEmailMap = {};
-    let teacherShortcutsData = [];
+    let teacherShortcutsData = [
+        { name: "吟", short: "吟", role: "老師" },
+        { name: "琪", short: "琪", role: "老師" },
+        { name: "君", short: "君", role: "老師" },
+        { name: "婕", short: "婕", role: "老師" },
+        { name: "中", short: "中", role: "老師" },
+        { name: "綾", short: "綾", role: "老師" },
+        { name: "臻", short: "臻", role: "老師" },
+        { name: "蓁", short: "蓁", role: "老師" },
+        { name: "補", short: "補", role: "其他" },
+        { name: "扶", short: "扶", role: "其他" },
+        { name: "原", short: "原", role: "其他" },
+        { name: "頌", short: "頌", role: "心理師" },
+        { name: "婷", short: "婷", role: "心理師" }
+    ];
     let bookings = [];
     let pollingTimer = null;
     let pendingDeletedIds = new Set();
@@ -1727,11 +1751,9 @@
             teacherEmailMap = rawData.teacherEmailMap;
         }
 
-        // 【關鍵修改】只接收後端傳來的快捷鍵，若無則設為空陣列（不自動補字）
-        if (rawData.teacherShortcuts && Array.isArray(rawData.teacherShortcuts)) {
+        // 後端有傳回快捷鍵資料時，才更新覆蓋預設名單
+        if (rawData.teacherShortcuts && Array.isArray(rawData.teacherShortcuts) && rawData.teacherShortcuts.length > 0) {
             teacherShortcutsData = rawData.teacherShortcuts;
-        } else {
-            teacherShortcutsData = [];
         }
         renderTeacherShortcuts();
 
@@ -2792,6 +2814,7 @@
         lastCheckTimestamp = nowTs;
     }, 10000);
 
+    renderTeacherShortcuts(); // 網頁一開啟立刻渲染快選按鈕
     loadBookingsFromServer(false);
     renderTable();
     updateDashboard();
