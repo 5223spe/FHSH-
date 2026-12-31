@@ -480,7 +480,9 @@
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(243, 169, 83, 0.35);
         }
-
+.upcoming-wrapper, .upcoming-item {
+    font-size: 11px;
+}
         @media (max-width: 768px) {
             html, body { max-width: 100vw; overflow-x: hidden; }
             header { padding: 20px 10px 24px 10px !important; border-bottom: 4px solid var(--palette-yellow) !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
@@ -514,11 +516,44 @@
                 display: block !important;
             }
             .floor-grid-wrapper { padding: 8px !important; }
-            .floor-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; grid-template-rows: 135px 135px 135px 18px 135px 135px !important; grid-auto-rows: 135px !important; grid-template-areas: none !important; gap: 8px !important; }
-            .floor-grid > div:not(.room-card) { display: none !important; }
-            .room-card, .room-card.span-vertical { grid-row: auto !important; grid-column: auto !important; height: 100% !important; min-height: 0 !important; padding: 12px 6px !important; border-radius: 10px !important; }
+            /* 找到 @media (max-width: 768px) 內的這段並替換 */
+.floor-grid { 
+    display: grid !important; 
+    grid-template-columns: repeat(2, 1fr) !important; 
+    /* 將固定的 135px 改為 minmax(135px, auto)，讓高度可隨內容彈性撐開 */
+    grid-template-rows: minmax(135px, auto) minmax(135px, auto) minmax(135px, auto) 18px minmax(135px, auto) minmax(135px, auto) !important; 
+    grid-auto-rows: minmax(135px, auto) !important; 
+    grid-template-areas: none !important; 
+    gap: 8px !important; 
+}
+
+.floor-grid > div:not(.room-card) { display: none !important; }
+
+.room-card, .room-card.span-vertical { 
+    grid-row: auto !important; 
+    grid-column: auto !important; 
+    height: auto !important;           /* 取消 height: 100% 限制，改為 auto */
+    min-height: 135px !important;      /* 確保基本高度一致 */
+    padding: 12px 8px !important;      /* 左右內距微調至 8px，減少長文字折行 */
+    border-radius: 10px !important; 
+}
             .room-name { font-size: 18px !important; margin-bottom: 4px !important; }
-            .room-info { font-size: 12px !important; }
+            /* 找到這行並替換：.room-info { font-size: 12px !important; } */
+.room-info { 
+    font-size: 11.5px !important; 
+    line-height: 1.35 !important;
+    word-break: keep-all;       /* 防止中文詞彙從中間硬生生被切斷 */
+    overflow-wrap: break-word;  /* 只有整串字真的超過卡片寬度時才換行 */
+}
+
+/* 順便縮小卡片內「👤 借用：...」這排文字的字體，讓它不容易換行 */
+.room-info > div:first-child {
+    font-size: 11.5px !important;
+}
+
+            .upcoming-wrapper, .upcoming-item {
+    font-size: 10.5px !important;
+}
             .status-badge { font-size: 11px !important; padding: 2px 10px !important; margin-bottom: 4px !important; }
             #map-前個諮 { grid-row: 1 !important; grid-column: 1 !important; }
             #map-後個諮 { grid-row: 1 !important; grid-column: 2 !important; }
@@ -808,6 +843,80 @@
     -webkit-appearance: none !important;/* 清除手機原生陰影與不等寬差異 */
     appearance: none !important;
 }
+        /* 教師圓形快捷鍵容器（強制靠左對齊） */
+        .teacher-shortcuts-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start; /* 靠左對齊 */
+            gap: 8px;
+            margin-top: 12px;
+            margin-bottom: 16px;
+            padding-top: 10px;
+            border-top: 1px dashed #e2e8f0;
+            width: 100%;
+            text-align: left;
+        }
+
+        .teacher-shortcut-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 0;
+            flex-shrink: 0;
+            border: 1.5px solid transparent;
+        }
+
+        .teacher-shortcut-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(0.96);
+        }
+
+        /* 1. 老師：藍色（搭配網頁主色 --palette-blue-2 / #0f4c5c） */
+        .teacher-shortcut-btn.role-teacher {
+            background-color: #e6f2f5;
+            border-color: #9ec5cf;
+            color: var(--palette-blue-2);
+        }
+        .teacher-shortcut-btn.role-teacher.active {
+            background-color: var(--palette-blue-2);
+            border-color: var(--palette-blue-2);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 76, 92, 0.3);
+        }
+
+        /* 2. 心理師：黃色（搭配網頁亮色 --palette-yellow / #F3A953） */
+        .teacher-shortcut-btn.role-psychologist {
+            background-color: #fef4e6;
+            border-color: #f3c485;
+            color: #9a5b13;
+        }
+        .teacher-shortcut-btn.role-psychologist.active {
+            background-color: var(--palette-yellow);
+            border-color: #e09132;
+            color: #1e293b;
+            box-shadow: 0 2px 6px rgba(243, 169, 83, 0.35);
+        }
+
+        /* 3. 其他：粉色（搭配網頁點綴色 --palette-pink / #d65a6d） */
+        .teacher-shortcut-btn.role-other {
+            background-color: #fcecef;
+            border-color: #e8a5af;
+            color: #9f3344;
+        }
+        .teacher-shortcut-btn.role-other.active {
+            background-color: var(--palette-pink);
+            border-color: var(--palette-pink);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(214, 90, 109, 0.3);
+        }
     </style>
 </head>
 <body>
@@ -1034,13 +1143,15 @@
     </svg>
     
     <!-- 注意左側 padding 改為 32px，幫圖示留位置 -->
-    <input type="text" id="tableSearchKeyword" placeholder="搜尋教師或教室" style="padding: 6px 28px 6px 32px; width: 175px; font-size: 14px;" oninput="renderTable()">
+    <input type="text" id="tableSearchKeyword" placeholder="搜尋教師或教室" style="padding: 6px 28px 6px 32px; width: 175px; font-size: 14px;" oninput="renderTeacherShortcuts(); renderTable();">
     
     <span id="clearSearchBtn" onclick="clearSearchKeyword()" style="display: none; position: absolute; right: 8px; cursor: pointer; color: #94a3b8; font-weight: bold; font-size: 16px;" title="清除搜尋">×</span>
 </div>
                 </div>
             </div>
         </div>
+        <!-- 教師圓形快捷鍵列 -->
+        <div id="teacherShortcutsBar" class="teacher-shortcuts-bar" style="display: none;"></div>
         <div class="table-responsive">
             <table>
                 <thead>
@@ -1106,7 +1217,7 @@
 </div>
 
 <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbzD49e3b22o6HuH89vNJtYQsGdCHVhqOKUo_J1PN4BRRVkC7wb1NW9AtE0zh8gxAcNRMQ/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxa06RWYtiPtXOL1nY6iAB0y9PG9rfv1LADpOL7fhkr_svP3jYtdbHEiJT2jf2TqtUYfQ/exec";
     const GOOGLE_CLIENT_ID = "939818076377-s22dabcvo0c8t5q3f9b15f8182apb7i2.apps.googleusercontent.com";
 
     const TRUSTED_GROUP_EMAILS = [
@@ -1313,6 +1424,7 @@
 
     let teacherListData = [];
     let teacherEmailMap = {};
+    let teacherShortcutsData = [];
     let bookings = [];
     let pollingTimer = null;
     let pendingDeletedIds = new Set();
@@ -1583,6 +1695,14 @@
         if (rawData.teacherEmailMap) {
             teacherEmailMap = rawData.teacherEmailMap;
         }
+
+        // 【關鍵修改】只接收後端傳來的快捷鍵，若無則設為空陣列（不自動補字）
+        if (rawData.teacherShortcuts && Array.isArray(rawData.teacherShortcuts)) {
+            teacherShortcutsData = rawData.teacherShortcuts;
+        } else {
+            teacherShortcutsData = [];
+        }
+        renderTeacherShortcuts();
 
         autoSetBorrowerName();
 
@@ -1875,35 +1995,34 @@
             }).map(p => p.name);
 
             function generateUpcomingGridHtml(prefixText) {
-                if (upcomingList.length === 0) return '';
-                
-                const periodSpans = upcomingList.map((p, idx) => {
-                    const separator = (idx === upcomingList.length - 1) ? '' : '、';
-                    
-                    // 只針對「第一筆（下一個）」後續預約，找出對應的教師姓名並附在節次後方
-                    let teacherTag = '';
-                    if (idx === 0) {
-                        const nextBooking = roomBookings.find(b => b.periods.includes(p));
-                        if (nextBooking && nextBooking.borrower) {
-                            teacherTag = `(${nextBooking.borrower})`;
-                        }
-                    }
-
-                    return `<span style="color:#e06666; white-space:nowrap; font-size: 11px; font-weight: 500;">${p}${teacherTag}${separator}</span>`;
-                }).join('');
-                
-                return `
-                    <div style="display: flex; justify-content: center; align-items: center; text-align: center; margin-top: 4px; line-height: 1.4; font-size: 11px; width: 100%;">
-                        <div style="display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 100%;">
-                            <span style="white-space: nowrap; color: var(--palette-teal); font-weight: 500; flex-shrink: 0;">${prefixText}</span>
-                            <div style="display: inline-flex; flex-wrap: wrap; justify-content: center;">
-                                ${periodSpans}
-                            </div>
-                        </div>
-                    </div>
-                `;
+    if (upcomingList.length === 0) return '';
+    
+    const periodSpans = upcomingList.map((p, idx) => {
+        const separator = (idx === upcomingList.length - 1) ? '' : '、';
+        
+        let teacherTag = '';
+        if (idx === 0) {
+            const nextBooking = roomBookings.find(b => b.periods.includes(p));
+            if (nextBooking && nextBooking.borrower) {
+                teacherTag = `(${nextBooking.borrower})`;
             }
+        }
 
+        // 移除寫死的 font-size，改交由 CSS 控制
+        return `<span class="upcoming-item" style="color:#e06666; display:inline-block; word-break:keep-all; font-weight: 500;">${p}${teacherTag}${separator}</span>`;
+    }).join('');
+    
+    return `
+        <div class="upcoming-wrapper" style="display: flex; justify-content: center; align-items: center; text-align: center; margin-top: 4px; line-height: 1.4; width: 100%;">
+            <div style="display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 100%;">
+                <span style="white-space: nowrap; color: var(--palette-teal); font-weight: 500; flex-shrink: 0;">${prefixText}</span>
+                <div style="display: inline-flex; flex-wrap: wrap; justify-content: center;">
+                    ${periodSpans}
+                </div>
+            </div>
+        </div>
+    `;
+}
             card.style.position = "";
             card.style.paddingTop = "";
             card.style.display = "";
@@ -2245,8 +2364,53 @@
         const searchInput = document.getElementById('tableSearchKeyword');
         if (searchInput) {
             searchInput.value = '';
+            renderTeacherShortcuts();
             renderTable();
         }
+    }
+    function renderTeacherShortcuts() {
+        const bar = document.getElementById('teacherShortcutsBar');
+        if (!bar) return;
+
+        // 若完全沒有設定快捷鍵，則整行隱藏不佔空間
+        if (!teacherShortcutsData || teacherShortcutsData.length === 0) {
+            bar.style.display = 'none';
+            return;
+        }
+
+        const searchInput = document.getElementById('tableSearchKeyword');
+        const currentKeyword = searchInput ? searchInput.value.trim() : '';
+
+        bar.style.display = 'flex';
+        bar.innerHTML = `<span style="font-size: 13px; color: var(--text-muted); font-weight: 700; margin-right: 4px;">快選：</span>` +
+            teacherShortcutsData.map(t => {
+                const isActive = (currentKeyword === t.name);
+                const roleText = (t.role || '').trim();
+
+                // 依照身分決定顏色樣式
+                let roleClass = 'role-other'; // 預設：其他（粉色）
+                if (roleText.includes('老師') || roleText.includes('教師')) {
+                    roleClass = 'role-teacher'; // 藍色
+                } else if (roleText.includes('心理師')) {
+                    roleClass = 'role-psychologist'; // 黃色
+                }
+
+                return `<button type="button" class="teacher-shortcut-btn ${roleClass} ${isActive ? 'active' : ''}" title="${t.name}（${roleText || '其他'}）" onclick="filterByTeacherShortcut('${t.name.replace(/'/g, "\\'")}')">${t.short}</button>`;
+            }).join('');
+    }
+
+    function filterByTeacherShortcut(teacherName) {
+        const searchInput = document.getElementById('tableSearchKeyword');
+        if (!searchInput) return;
+
+        if (searchInput.value.trim() === teacherName) {
+            searchInput.value = '';
+        } else {
+            searchInput.value = teacherName;
+        }
+
+        renderTeacherShortcuts();
+        renderTable();
     }
     
     function renderTable() {
