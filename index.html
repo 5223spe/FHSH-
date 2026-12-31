@@ -1476,7 +1476,7 @@
         { name: "臻", short: "臻", role: "老師" },
         { name: "蓁", short: "蓁", role: "老師" },
         { name: "頌", short: "頌", role: "心理師" },
-        { name: "婷", short: "婷", role: "心理師" }
+        { name: "婷", short: "婷", role: "心理師" },
         { name: "補", short: "補", role: "其他" },
         { name: "扶", short: "扶", role: "其他" },
         { name: "原", short: "原", role: "其他" },
@@ -2436,27 +2436,6 @@
         const searchInput = document.getElementById('tableSearchKeyword');
         const currentKeyword = searchInput ? searchInput.value.trim() : '';
 
-        bar.style.display = 'flex';
-        // 依照身分權重自動排序：老師(1) → 心理師(2) → 其他(3)
-        const getRoleOrder = (role) => {
-            const r = (role || '').trim();
-            if (r.includes('老師') || r.includes('教師')) return 1;
-            if (r.includes('心理師')) return 2;
-            return 3;
-        };
-        const sortedShortcuts = [...teacherShortcutsData].sort((a, b) => getRoleOrder(a.role) - getRoleOrder(b.role));
-
-        bar.style.display = 'flex';
-        // 依照身分權重自動排序：老師(1) → 心理師(2) → 其他(3)
-        const getRoleOrder = (role) => {
-            const r = (role || '').trim();
-            if (r.includes('老師') || r.includes('教師')) return 1;
-            if (r.includes('心理師')) return 2;
-            return 3;
-        };
-        const sortedShortcuts = [...teacherShortcutsData].sort((a, b) => getRoleOrder(a.role) - getRoleOrder(b.role));
-
-        bar.style.display = 'flex';
         // 依照身分權重自動排序：老師(1) → 心理師(2) → 其他(3)
         const getRoleOrder = (role) => {
             const r = (role || '').trim();
