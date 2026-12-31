@@ -843,6 +843,48 @@
     -webkit-appearance: none !important;/* 清除手機原生陰影與不等寬差異 */
     appearance: none !important;
 }
+        /* 教師圓形快捷鍵容器 */
+        .teacher-shortcuts-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            margin-bottom: 16px;
+            padding-top: 10px;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        .teacher-shortcut-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: var(--palette-blue-2);
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .teacher-shortcut-btn:hover {
+            background-color: #e0f2fe;
+            border-color: var(--palette-blue-1);
+            transform: translateY(-1px);
+        }
+
+        .teacher-shortcut-btn.active {
+            background-color: var(--palette-blue-2);
+            color: #ffffff;
+            border-color: var(--palette-blue-2);
+            box-shadow: 0 2px 6px rgba(15, 76, 92, 0.25);
+        }
     </style>
 </head>
 <body>
@@ -1069,13 +1111,15 @@
     </svg>
     
     <!-- 注意左側 padding 改為 32px，幫圖示留位置 -->
-    <input type="text" id="tableSearchKeyword" placeholder="搜尋教師或教室" style="padding: 6px 28px 6px 32px; width: 175px; font-size: 14px;" oninput="renderTable()">
+    <input type="text" id="tableSearchKeyword" placeholder="搜尋教師或教室" style="padding: 6px 28px 6px 32px; width: 175px; font-size: 14px;" oninput="renderTeacherShortcuts(); renderTable();">
     
     <span id="clearSearchBtn" onclick="clearSearchKeyword()" style="display: none; position: absolute; right: 8px; cursor: pointer; color: #94a3b8; font-weight: bold; font-size: 16px;" title="清除搜尋">×</span>
 </div>
                 </div>
             </div>
         </div>
+        <!-- 教師圓形快捷鍵列 -->
+        <div id="teacherShortcutsBar" class="teacher-shortcuts-bar" style="display: none;"></div>
         <div class="table-responsive">
             <table>
                 <thead>
@@ -1141,7 +1185,7 @@
 </div>
 
 <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbydjk2p5g4vJ7AucZZQsbSCLsrzVLXa78PTJmVg1rSUe4nyI-iBU00R1YGmIdM7M317/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyB4Fji8xcUkTR7RxAjX8Xe_sqgZJF05Mp3HIyRZZ7b1by_a4wjMrXU3BqbdA7EX2yagA/exec";
     const GOOGLE_CLIENT_ID = "939818076377-s22dabcvo0c8t5q3f9b15f8182apb7i2.apps.googleusercontent.com";
 
     const TRUSTED_GROUP_EMAILS = [
@@ -1348,6 +1392,7 @@
 
     let teacherListData = [];
     let teacherEmailMap = {};
+    let teacherShortcutsData = [];
     let bookings = [];
     let pollingTimer = null;
     let pendingDeletedIds = new Set();
@@ -1625,6 +1670,13 @@
         updateDashboard();
         handleClassroomOrDateChange();
     }
+    // 【關鍵修改】只接收後端傳來的快捷鍵，若無則設為空陣列（不自動補字）
+        if (rawData.teacherShortcuts && Array.isArray(rawData.teacherShortcuts)) {
+            teacherShortcutsData = rawData.teacherShortcuts;
+        } else {
+            teacherShortcutsData = [];
+        }
+        renderTeacherShortcuts();
 
     function autoSetBorrowerName() {
     const borrowerInput = document.getElementById('borrower');
@@ -2279,8 +2331,43 @@
         const searchInput = document.getElementById('tableSearchKeyword');
         if (searchInput) {
             searchInput.value = '';
+            renderTeacherShortcuts();
             renderTable();
         }
+    }
+    function renderTeacherShortcuts() {
+        const bar = document.getElementById('teacherShortcutsBar');
+        if (!bar) return;
+
+        // 若完全沒有設定快捷鍵，則整行隱藏不佔空間
+        if (!teacherShortcutsData || teacherShortcutsData.length === 0) {
+            bar.style.display = 'none';
+            return;
+        }
+
+        const searchInput = document.getElementById('tableSearchKeyword');
+        const currentKeyword = searchInput ? searchInput.value.trim() : '';
+
+        bar.style.display = 'flex';
+        bar.innerHTML = `<span style="font-size: 13px; color: var(--text-muted); font-weight: 700; margin-right: 4px;">快選：</span>` +
+            teacherShortcutsData.map(t => {
+                const isActive = (currentKeyword === t.name);
+                return `<button type="button" class="teacher-shortcut-btn ${isActive ? 'active' : ''}" title="${t.name}" onclick="filterByTeacherShortcut('${t.name.replace(/'/g, "\\'")}')">${t.short}</button>`;
+            }).join('');
+    }
+
+    function filterByTeacherShortcut(teacherName) {
+        const searchInput = document.getElementById('tableSearchKeyword');
+        if (!searchInput) return;
+
+        if (searchInput.value.trim() === teacherName) {
+            searchInput.value = '';
+        } else {
+            searchInput.value = teacherName;
+        }
+
+        renderTeacherShortcuts();
+        renderTable();
     }
     
     function renderTable() {
