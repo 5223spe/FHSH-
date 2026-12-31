@@ -241,8 +241,9 @@
         .floor-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr); 
-            grid-template-rows: repeat(2, 145px);   
-            gap: 5px;
+            /* 把原本固定的 145px 改成 minmax，預設維持 160px，內容太長時會自動長高不擁擠 */
+            grid-template-rows: repeat(2, minmax(160px, auto));   
+            gap: 8px;
         }
 
         .room-card {
@@ -251,7 +252,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 15px;
+            padding: 14px 12px; /* 稍微縮小上下內距，多留一點空間給文字 */
             cursor: pointer;
             transition: transform 0.25s, box-shadow 0.25s;
             position: relative;
@@ -514,6 +515,7 @@
                 color: var(--text-dark) !important; 
                 box-sizing: border-box !important; 
                 display: block !important;
+                
             }
             .floor-grid-wrapper { padding: 8px !important; }
             /* 找到 @media (max-width: 768px) 內的這段並替換 */
@@ -607,6 +609,35 @@
             #endDate::-webkit-calendar-picker-indicator {
                 display: none !important;
                 -webkit-appearance: none !important;
+            }
+            /* 1. 手機版「當天紀錄、當週紀錄、指定月份、全部紀錄」強制排在同一行 */
+            .filter-tab-group {
+                width: 100% !important;
+                gap: 6px !important;
+            }
+            .tab-btn {
+                padding: 6px 8px !important;
+                font-size: 12.5px !important;
+                white-space: nowrap !important;
+                flex: 1 1 auto !important;
+                text-align: center !important;
+            }
+
+            /* 2. 手機版篩選日期欄：未選日期時顯示「年 / 月 / 日」提示文字 */
+            #tableFilterDate {
+                position: relative !important;
+                min-height: 36px !important;
+                width: 135px !important;
+                padding: 6px 10px !important;
+                background-color: #ffffff !important;
+                color: var(--text-dark) !important;
+            }
+            #tableFilterDate:not(:valid)::before,
+            #tableFilterDate[value=""]::before {
+                content: "年 / 月 / 日";
+                color: #94a3b8;
+                font-size: 13px;
+                margin-right: 4px;
             }
         }
 
@@ -848,14 +879,14 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            justify-content: flex-start; /* 靠左對齊 */
+            justify-content: flex-end; /* 靠右對齊 */
             gap: 8px;
             margin-top: 12px;
             margin-bottom: 16px;
             padding-top: 10px;
             border-top: 1px dashed #e2e8f0;
             width: 100%;
-            text-align: left;
+            text-align: right;
         }
 
         .teacher-shortcut-btn {
@@ -1133,7 +1164,7 @@
                 </div>
 
                <div style="display: flex; align-items: center; gap: 6px; margin-left: 4px; flex-wrap: wrap;">
-                    <input type="date" id="tableFilterDate" placeholder="篩選特定日期" style="padding: 6px 10px; width: 140px; font-size: 14px;" onchange="handleSingleDateChange()" onkeydown="return false;">
+                    <input type="date" id="tableFilterDate" required style="padding: 6px 10px; width: 140px; font-size: 14px;" onchange="handleSingleDateChange()" onkeydown="return false;">
                     
                     <div style="position: relative; display: inline-flex; align-items: center;">
     <!-- 簡約線條放大鏡 SVG -->
@@ -2571,7 +2602,9 @@
 
         localStorage.setItem('cached_booking_data', JSON.stringify({ 
             bookings: bookings, 
-            teachers: teacherListData 
+            teachers: teacherListData,
+            teacherEmailMap: teacherEmailMap,
+            teacherShortcuts: teacherShortcutsData
         }));
 
         renderTable();
