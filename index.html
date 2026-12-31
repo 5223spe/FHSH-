@@ -1664,19 +1664,20 @@
             teacherEmailMap = rawData.teacherEmailMap;
         }
 
-        autoSetBorrowerName();
-
-        renderTable();
-        updateDashboard();
-        handleClassroomOrDateChange();
-    }
-    // 【關鍵修改】只接收後端傳來的快捷鍵，若無則設為空陣列（不自動補字）
+        // 【關鍵修改】只接收後端傳來的快捷鍵，若無則設為空陣列（不自動補字）
         if (rawData.teacherShortcuts && Array.isArray(rawData.teacherShortcuts)) {
             teacherShortcutsData = rawData.teacherShortcuts;
         } else {
             teacherShortcutsData = [];
         }
         renderTeacherShortcuts();
+
+        autoSetBorrowerName();
+
+        renderTable();
+        updateDashboard();
+        handleClassroomOrDateChange();
+    }
 
     function autoSetBorrowerName() {
     const borrowerInput = document.getElementById('borrower');
